@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Pages URL Generator</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+    color: #e6edf3;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .container {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 640px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  h1 {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h1 svg {
+    width: 28px;
+    height: 28px;
+    fill: #e6edf3;
+  }
+  .subtitle {
+    color: #8b949e;
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #c9d1d9;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    color: #e6edf3;
+    font-size: 0.95rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="text"]:focus {
+    border-color: #58a6ff;
+    box-shadow: 0 0 0 3px rgba(88,166,255,0.15);
+  }
+  .examples {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: #8b949e;
+  }
+  .examples code {
+    background: #0d1117;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #79c0ff;
+    cursor: pointer;
+    font-size: 0.78rem;
+  }
+  .examples code:hover {
+    background: #21262d;
+  }
+  .result-card {
+    margin-top: 24px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 18px;
+    display: none;
+  }
+  .result-card.show {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .result-row:last-child {
+    margin-bottom: 0;
+  }
+  .result-label {
+    font-size: 0.75rem;
+    color: #8b949e;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .result-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9rem;
+    color: #79c0ff;
+    word-break: break-all;
+    text-decoration: none;
+  }
+  .result-value:hover {
+    text-decoration: underline;
+  }
+  .copy-btn {
+    background: #21262d;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .copy-btn:hover {
+    background: #30363d;
+    border-color: #8b949e;
+  }
+  .copy-btn.copied {
+    background: #238636;
+    border-color: #2ea043;
+    color: #fff;
+  }
+  .error {
+    margin-top: 16px;
+    padding: 12px 14px;
+    background: rgba(248,81,73,0.1);
+    border: 1px solid rgba(248,81,73,0.4);
+    border-radius: 8px;
+    color: #ff7b72;
+    font-size: 0.85rem;
+    display: none;
+  }
+  .error.show {
+    display: block;
+  }
+  .info-box {
+    margin-top: 20px;
+    padding: 12px 14px;
+    background: rgba(56,139,253,0.08);
+    border: 1px solid rgba(56,139,253,0.25);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: #8b949e;
+    line-height: 1.6;
+  }
+  .info-box strong {
+    color: #c9d1d9;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>
+    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+    </svg>
+    GitHub Pages URL Generator
+  </h1>
+  <p class="subtitle">Masukkan alamat repo GitHub untuk mendapatkan alamat GitHub Pages-nya.</p>
+
+  <label for="repoInput">Alamat Repo GitHub</label>
+  <input type="text" id="repoInput" placeholder="https://github.com/username/nama-repo" autocomplete="off" spellcheck="false">
+
+  <div class="examples">
+    Contoh: 
+    <code data-url="https://github.com/octocat/Hello-World">octocat/Hello-World</code> · 
+    <code data-url="git@github.com:octocat/Hello-World.git">SSH</code> · 
+    <code data-url="octocat/Hello-World">singkat</code>
+  </div>
+
+  <div class="error" id="errorBox"></div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-row">
+      <div style="flex:1; min-width:0;">
+        <div class="result-label">🌐 GitHub Pages URL</div>
+        <a class="result-value" id="pagesUrl" target="_blank" rel="noopener"></a>
+      </div>
+      <button class="copy-btn" data-copy="pagesUrl">Copy</button>
+    </div>
+    <div class="result-row" id="repoPagesRow">
+      <div style="flex:1; min-width:0;">
+        <div class="result-label">📦 Repo Pages URL</div>
+        <a class="result-value" id="repoPagesUrl" target="_blank" rel="noopener"></a>
+      </div>
+      <button class="copy-btn" data-copy="repoPagesUrl">Copy</button>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Catatan:</strong> Format alamat GitHub Pages bergantung pada nama repo:
+    <br>• Jika repo bernama <code>username.github.io</code> → <code>https://username.github.io</code>
+    <br>• Jika repo biasa → <code>https://username.github.io/nama-repo</code>
+    <br>Pastikan GitHub Pages sudah diaktifkan di <em>Settings → Pages</em> pada repo tersebut.
+  </div>
+</div>
+
+<script>
+  const repoInput = document.getElementById('repoInput');
+  const errorBox = document.getElementById('errorBox');
+  const resultCard = document.getElementById('resultCard');
+  const pagesUrl = document.getElementById('pagesUrl');
+  const repoPagesUrl = document.getElementById('repoPagesUrl');
+  const repoPagesRow = document.getElementById('repoPagesRow');
+
+  /**
+   * Parse berbagai format alamat repo GitHub:
+   * - https://github.com/user/repo
+   * - https://github.com/user/repo.git
+   * - http://github.com/user/repo/
+   * - git@github.com:user/repo.git
+   * - ssh://git@github.com/user/repo.git
+   * - github.com/user/repo
+   * - user/repo
+   */
+  function parseRepo(input) {
+    if (!input) return null;
+    let s = input.trim();
+
+    // Hapus trailing slash & .git
+    s = s.replace(/\/+$/, '');
+    s = s.replace(/\.git$/i, '');
+
+    // Format SSH: git@github.com:user/repo
+    let m = s.match(/^git@github\.com:([^\/]+)\/([^\/]+)$/i);
+    if (m) return { user: m[1], repo: m[2] };
+
+    // Format ssh://git@github.com/user/repo
+    m = s.match(/^ssh:\/\/git@github\.com\/([^\/]+)\/([^\/]+)$/i);
+    if (m) return { user: m[1], repo: m[2] };
+
+    // Format URL http(s)://github.com/user/repo
+    m = s.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([^\/]+)\/([^\/]+)$/i);
+    if (m) return { user: m[1], repo: m[2] };
+
+    // Format singkat: user/repo
+    m = s.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
+    if (m) return { user: m[1], repo: m[2] };
+
+    return null;
+  }
+
+  function generate() {
+    const val = repoInput.value;
+    errorBox.classList.remove('show');
+    resultCard.classList.remove('show');
+
+    if (!val.trim()) return;
+
+    const parsed = parseRepo(val);
+    if (!parsed) {
+      errorBox.textContent = '❌ Format alamat repo tidak valid. Gunakan format: https://github.com/username/nama-repo atau username/nama-repo';
+      errorBox.classList.add('show');
+      return;
+    }
+
+    const { user, repo } = parsed;
+    const userLower = user.toLowerCase();
+    const repoLower = repo.toLowerCase();
+
+    // Tentukan URL GitHub Pages utama
+    let mainUrl;
+    const isUserSite = repoLower === `${userLower}.github.io`;
+
+    if (isUserSite) {
+      mainUrl = `https://${userLower}.github.io`;
+    } else {
+      mainUrl = `https://${userLower}.github.io/${repo}`;
+    }
+
+    pagesUrl.textContent = mainUrl;
+    pagesUrl.href = mainUrl;
+
+    // Tampilkan juga URL repo pages jika berbeda (untuk repo user site, sama)
+    if (isUserSite) {
+      repoPagesRow.style.display = 'none';
+    } else {
+      repoPagesRow.style.display = 'flex';
+      repoPagesUrl.textContent = mainUrl;
+      repoPagesUrl.href = mainUrl;
+    }
+
+    resultCard.classList.add('show');
+  }
+
+  // Event listener input
+  repoInput.addEventListener('input', generate);
+
+  // Klik contoh
+  document.querySelectorAll('.examples code').forEach(el => {
+    el.addEventListener('click', () => {
+      repoInput.value = el.dataset.url;
+      generate();
+      repoInput.focus();
+    });
+  });
+
+  // Copy button
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const targetId = btn.dataset.copy;
+      const target = document.getElementById(targetId);
+      const text = target.textContent;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        const original = btn.textContent;
+        btn.textContent = '✓ Copied';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove('copied');
+        }, 1500);
+      } catch (e) {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.textContent = '✓ Copied';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copied');
+        }, 1500);
+      }
+    });
+  });
+
+  // Auto-generate jika ada nilai awal
+  if (repoInput.value) generate();
+</script>
+</body>
+</html>
