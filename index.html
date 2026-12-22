@@ -1,365 +1,430 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GitHub Pages URL Generator</title>
-<style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
-    color: #e6edf3;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-  .container {
-    background: #161b22;
-    border: 1px solid #30363d;
-    border-radius: 16px;
-    padding: 32px;
-    width: 100%;
-    max-width: 640px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-  }
-  h1 {
-    font-size: 1.5rem;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  h1 svg {
-    width: 28px;
-    height: 28px;
-    fill: #e6edf3;
-  }
-  .subtitle {
-    color: #8b949e;
-    font-size: 0.9rem;
-    margin-bottom: 24px;
-  }
-  label {
-    display: block;
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 8px;
-    color: #c9d1d9;
-  }
-  input[type="text"] {
-    width: 100%;
-    padding: 12px 14px;
-    background: #0d1117;
-    border: 1px solid #30363d;
-    border-radius: 8px;
-    color: #e6edf3;
-    font-size: 0.95rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  input[type="text"]:focus {
-    border-color: #58a6ff;
-    box-shadow: 0 0 0 3px rgba(88,166,255,0.15);
-  }
-  .examples {
-    margin-top: 8px;
-    font-size: 0.8rem;
-    color: #8b949e;
-  }
-  .examples code {
-    background: #0d1117;
-    padding: 2px 6px;
-    border-radius: 4px;
-    color: #79c0ff;
-    cursor: pointer;
-    font-size: 0.78rem;
-  }
-  .examples code:hover {
-    background: #21262d;
-  }
-  .result-card {
-    margin-top: 24px;
-    background: #0d1117;
-    border: 1px solid #30363d;
-    border-radius: 10px;
-    padding: 18px;
-    display: none;
-  }
-  .result-card.show {
-    display: block;
-    animation: fadeIn 0.3s ease;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .result-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .result-row:last-child {
-    margin-bottom: 0;
-  }
-  .result-label {
-    font-size: 0.75rem;
-    color: #8b949e;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 4px;
-  }
-  .result-value {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.9rem;
-    color: #79c0ff;
-    word-break: break-all;
-    text-decoration: none;
-  }
-  .result-value:hover {
-    text-decoration: underline;
-  }
-  .copy-btn {
-    background: #21262d;
-    border: 1px solid #30363d;
-    color: #c9d1d9;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 0.78rem;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.15s;
-    flex-shrink: 0;
-  }
-  .copy-btn:hover {
-    background: #30363d;
-    border-color: #8b949e;
-  }
-  .copy-btn.copied {
-    background: #238636;
-    border-color: #2ea043;
-    color: #fff;
-  }
-  .error {
-    margin-top: 16px;
-    padding: 12px 14px;
-    background: rgba(248,81,73,0.1);
-    border: 1px solid rgba(248,81,73,0.4);
-    border-radius: 8px;
-    color: #ff7b72;
-    font-size: 0.85rem;
-    display: none;
-  }
-  .error.show {
-    display: block;
-  }
-  .info-box {
-    margin-top: 20px;
-    padding: 12px 14px;
-    background: rgba(56,139,253,0.08);
-    border: 1px solid rgba(56,139,253,0.25);
-    border-radius: 8px;
-    font-size: 0.8rem;
-    color: #8b949e;
-    line-height: 1.6;
-  }
-  .info-box strong {
-    color: #c9d1d9;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Pages URL Generator</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --success-bg: rgba(46, 160, 67, 0.15);
+      --success-border: #238636;
+      --success-text: #3fb950;
+      --error-bg: rgba(248, 81, 73, 0.12);
+      --error-border: #da3633;
+      --error-text: #ff7b72;
+      --info-bg: rgba(56, 139, 253, 0.1);
+      --info-border: #1f6feb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .header svg {
+      width: 30px;
+      height: 30px;
+      fill: var(--text);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(47, 129, 247, 0.25);
+    }
+
+    .examples {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #79c0ff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .chip:hover {
+      background: #21262d;
+    }
+
+    .result-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .result-box.error {
+      display: block;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .result-box.success {
+      display: block;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--text);
+    }
+
+    .result-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .result-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--success-text);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .format-badge {
+      font-size: 0.72rem;
+      background: rgba(63, 185, 80, 0.2);
+      color: var(--success-text);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    .url-output {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      word-break: break-all;
+      color: #58a6ff;
+      text-decoration: none;
+    }
+
+    .url-output:hover {
+      text-decoration: underline;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #21262d;
+      color: var(--text);
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #30363d;
+    }
+
+    .btn-primary {
+      background: #238636;
+      border-color: rgba(240, 246, 252, 0.1);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #2ea043;
+    }
+
+    .note {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      font-size: 0.82rem;
+      color: #c9d1d9;
+      line-height: 1.55;
+    }
+
+    .note ul {
+      margin: 6px 0 6px 18px;
+    }
+
+    .note code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: #79c0ff;
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-  <h1>
-    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-    </svg>
-    GitHub Pages URL Generator
-  </h1>
-  <p class="subtitle">Masukkan alamat repo GitHub untuk mendapatkan alamat GitHub Pages-nya.</p>
-
-  <label for="repoInput">Alamat Repo GitHub</label>
-  <input type="text" id="repoInput" placeholder="https://github.com/username/nama-repo" autocomplete="off" spellcheck="false">
-
-  <div class="examples">
-    Contoh: 
-    <code data-url="https://github.com/octocat/Hello-World">octocat/Hello-World</code> · 
-    <code data-url="git@github.com:octocat/Hello-World.git">SSH</code> · 
-    <code data-url="octocat/Hello-World">singkat</code>
-  </div>
-
-  <div class="error" id="errorBox"></div>
-
-  <div class="result-card" id="resultCard">
-    <div class="result-row">
-      <div style="flex:1; min-width:0;">
-        <div class="result-label">🌐 GitHub Pages URL</div>
-        <a class="result-value" id="pagesUrl" target="_blank" rel="noopener"></a>
-      </div>
-      <button class="copy-btn" data-copy="pagesUrl">Copy</button>
+  <div class="container">
+    <div class="header">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path>
+      </svg>
+      <h1>GitHub Pages URL Generator</h1>
     </div>
-    <div class="result-row" id="repoPagesRow">
-      <div style="flex:1; min-width:0;">
-        <div class="result-label">📦 Repo Pages URL</div>
-        <a class="result-value" id="repoPagesUrl" target="_blank" rel="noopener"></a>
-      </div>
-      <button class="copy-btn" data-copy="repoPagesUrl">Copy</button>
+    <p class="subtitle">Masukkan berbagai format URL repo atau file GitHub untuk mendapatkan tautan GitHub Pages-nya secara instan.</p>
+
+    <label for="repoInput">Alamat Repo / File GitHub</label>
+    <input
+      type="text"
+      id="repoInput"
+      placeholder="https://github.com/kakmus/myapp/blob/main/ServisKU.html"
+      autocomplete="off"
+      spellcheck="false"
+    />
+
+    <div class="examples">
+      <span>Contoh:</span>
+      <button type="button" class="chip" data-val="https://github.com/kakmus/myapp/blob/main/ServisKU.html">blob</button>
+      <button type="button" class="chip" data-val="https://raw.githubusercontent.com/kakmus/myapp/main/ServisKU.html">raw</button>
+      <button type="button" class="chip" data-val="https://github.com/kakmus/myapp/ServisKU.html">langsung file</button>
+      <button type="button" class="chip" data-val="https://github.com/kakmus/myapp/tree/main/docs">tree/folder</button>
+      <button type="button" class="chip" data-val="git@github.com:kakmus/myapp.git">SSH</button>
+      <button type="button" class="chip" data-val="octocat/Hello-World">singkat</button>
+    </div>
+
+    <div id="resultBox" class="result-box"></div>
+
+    <div class="note">
+      <strong>Format yang didukung:</strong>
+      <ul>
+        <li><code>owner/repo</code> atau <code>owner/repo/file.html</code></li>
+        <li><code>https://github.com/owner/repo/blob/branch/file.html</code></li>
+        <li><code>https://github.com/owner/repo/tree/branch/folder</code></li>
+        <li><code>https://raw.githubusercontent.com/owner/repo/branch/file.html</code></li>
+        <li><code>git@github.com:owner/repo.git</code></li>
+      </ul>
+      Pastikan GitHub Pages sudah diaktifkan di <em>Settings &rarr; Pages</em> pada repo tersebut.
     </div>
   </div>
 
-  <div class="info-box">
-    <strong>Catatan:</strong> Format alamat GitHub Pages bergantung pada nama repo:
-    <br>• Jika repo bernama <code>username.github.io</code> → <code>https://username.github.io</code>
-    <br>• Jika repo biasa → <code>https://username.github.io/nama-repo</code>
-    <br>Pastikan GitHub Pages sudah diaktifkan di <em>Settings → Pages</em> pada repo tersebut.
-  </div>
-</div>
+  <script>
+    const input = document.getElementById("repoInput");
+    const resultBox = document.getElementById("resultBox");
 
-<script>
-  const repoInput = document.getElementById('repoInput');
-  const errorBox = document.getElementById('errorBox');
-  const resultCard = document.getElementById('resultCard');
-  const pagesUrl = document.getElementById('pagesUrl');
-  const repoPagesUrl = document.getElementById('repoPagesUrl');
-  const repoPagesRow = document.getElementById('repoPagesRow');
+    function parseGitHubUrl(raw) {
+      let str = raw.trim();
+      if (!str) return null;
 
-  /**
-   * Parse berbagai format alamat repo GitHub:
-   * - https://github.com/user/repo
-   * - https://github.com/user/repo.git
-   * - http://github.com/user/repo/
-   * - git@github.com:user/repo.git
-   * - ssh://git@github.com/user/repo.git
-   * - github.com/user/repo
-   * - user/repo
-   */
-  function parseRepo(input) {
-    if (!input) return null;
-    let s = input.trim();
+      // Bersihkan query string (?...), hash (#...), dan akhiran .git
+      str = str.split("?")[0].split("#")[0].replace(/\.git$/i, "");
 
-    // Hapus trailing slash & .git
-    s = s.replace(/\/+$/, '');
-    s = s.replace(/\.git$/i, '');
+      let owner = "";
+      let repo = "";
+      let filePath = "";
+      let format = "";
 
-    // Format SSH: git@github.com:user/repo
-    let m = s.match(/^git@github\.com:([^\/]+)\/([^\/]+)$/i);
-    if (m) return { user: m[1], repo: m[2] };
-
-    // Format ssh://git@github.com/user/repo
-    m = s.match(/^ssh:\/\/git@github\.com\/([^\/]+)\/([^\/]+)$/i);
-    if (m) return { user: m[1], repo: m[2] };
-
-    // Format URL http(s)://github.com/user/repo
-    m = s.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([^\/]+)\/([^\/]+)$/i);
-    if (m) return { user: m[1], repo: m[2] };
-
-    // Format singkat: user/repo
-    m = s.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
-    if (m) return { user: m[1], repo: m[2] };
-
-    return null;
-  }
-
-  function generate() {
-    const val = repoInput.value;
-    errorBox.classList.remove('show');
-    resultCard.classList.remove('show');
-
-    if (!val.trim()) return;
-
-    const parsed = parseRepo(val);
-    if (!parsed) {
-      errorBox.textContent = '❌ Format alamat repo tidak valid. Gunakan format: https://github.com/username/nama-repo atau username/nama-repo';
-      errorBox.classList.add('show');
-      return;
-    }
-
-    const { user, repo } = parsed;
-    const userLower = user.toLowerCase();
-    const repoLower = repo.toLowerCase();
-
-    // Tentukan URL GitHub Pages utama
-    let mainUrl;
-    const isUserSite = repoLower === `${userLower}.github.io`;
-
-    if (isUserSite) {
-      mainUrl = `https://${userLower}.github.io`;
-    } else {
-      mainUrl = `https://${userLower}.github.io/${repo}`;
-    }
-
-    pagesUrl.textContent = mainUrl;
-    pagesUrl.href = mainUrl;
-
-    // Tampilkan juga URL repo pages jika berbeda (untuk repo user site, sama)
-    if (isUserSite) {
-      repoPagesRow.style.display = 'none';
-    } else {
-      repoPagesRow.style.display = 'flex';
-      repoPagesUrl.textContent = mainUrl;
-      repoPagesUrl.href = mainUrl;
-    }
-
-    resultCard.classList.add('show');
-  }
-
-  // Event listener input
-  repoInput.addEventListener('input', generate);
-
-  // Klik contoh
-  document.querySelectorAll('.examples code').forEach(el => {
-    el.addEventListener('click', () => {
-      repoInput.value = el.dataset.url;
-      generate();
-      repoInput.focus();
-    });
-  });
-
-  // Copy button
-  document.querySelectorAll('.copy-btn').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const targetId = btn.dataset.copy;
-      const target = document.getElementById(targetId);
-      const text = target.textContent;
-
-      try {
-        await navigator.clipboard.writeText(text);
-        const original = btn.textContent;
-        btn.textContent = '✓ Copied';
-        btn.classList.add('copied');
-        setTimeout(() => {
-          btn.textContent = original;
-          btn.classList.remove('copied');
-        }, 1500);
-      } catch (e) {
-        // Fallback
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        btn.textContent = '✓ Copied';
-        btn.classList.add('copied');
-        setTimeout(() => {
-          btn.textContent = 'Copy';
-          btn.classList.remove('copied');
-        }, 1500);
+      // 1. Format Raw GitHub: https://raw.githubusercontent.com/owner/repo/branch/path
+      const rawMatch = str.match(/^(?:https?:\/\/)?raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/[^/]+\/(.+)$/i);
+      if (rawMatch) {
+        owner = rawMatch[1];
+        repo = rawMatch[2];
+        filePath = rawMatch[3];
+        format = "Raw File URL";
       }
-    });
-  });
 
-  // Auto-generate jika ada nilai awal
-  if (repoInput.value) generate();
-</script>
+      // 2. Format SSH: git@github.com:owner/repo(/path)
+      if (!owner) {
+        const sshMatch = str.match(/^git@github\.com:([^/]+)\/([^/]+)(?:\/(.*))?$/i);
+        if (sshMatch) {
+          owner = sshMatch[1];
+          repo = sshMatch[2];
+          filePath = sshMatch[3] || "";
+          format = "SSH";
+        }
+      }
+
+      // 3. Format HTTPS/HTTP: https://github.com/owner/repo(/...)
+      if (!owner) {
+        const httpsMatch = str.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/]+)\/([^/]+)(?:\/(.*))?$/i);
+        if (httpsMatch) {
+          owner = httpsMatch[1];
+          repo = httpsMatch[2];
+          filePath = httpsMatch[3] || "";
+
+          if (/^blob\//i.test(filePath)) {
+            format = "Blob File URL";
+          } else if (/^tree\//i.test(filePath)) {
+            format = "Tree / Folder URL";
+          } else if (filePath) {
+            format = "Repo + Path";
+          } else {
+            format = "HTTPS Repo";
+          }
+        }
+      }
+
+      // 4. Format Singkat: owner/repo atau owner/repo/path
+      if (!owner) {
+        const shortMatch = str.match(/^([a-zA-Z0-9-]+)\/([a-zA-Z0-9._-]+)(?:\/(.*))?$/);
+        if (shortMatch) {
+          owner = shortMatch[1];
+          repo = shortMatch[2];
+          filePath = shortMatch[3] || "";
+          format = filePath ? "Singkat + Path" : "Singkat (owner/repo)";
+        }
+      }
+
+      if (!owner || !repo) {
+        return {
+          error: "Format tidak valid. Gunakan URL GitHub (repo, blob, tree, raw, SSH) atau format owner/repo."
+        };
+      }
+
+      // Bersihkan segmen blob/{branch}/ atau tree/{branch}/ jika ada
+      if (filePath) {
+        filePath = filePath.replace(/^(?:blob|tree|raw)\/[^/]+\/?/i, "");
+        filePath = filePath.replace(/^\/+|\/+$/g, "");
+      }
+
+      // Susun URL GitHub Pages
+      const isUserSite = repo.toLowerCase() === `${owner.toLowerCase()}.github.io`;
+      let pagesUrl = isUserSite
+        ? `https://${owner}.github.io`
+        : `https://${owner}.github.io/${repo}`;
+
+      if (filePath) {
+        pagesUrl += `/${filePath}`;
+      }
+
+      return { url: pagesUrl, format };
+    }
+
+    function updateResult() {
+      const res = parseGitHubUrl(input.value);
+
+      if (!res) {
+        resultBox.className = "result-box";
+        resultBox.innerHTML = "";
+        return;
+      }
+
+      if (res.error) {
+        resultBox.className = "result-box error";
+        resultBox.innerHTML = `&#10060; ${res.error}`;
+        return;
+      }
+
+      resultBox.className = "result-box success";
+      resultBox.innerHTML = `
+        <div class="result-meta">
+          <span class="result-label">Alamat GitHub Pages</span>
+          <span class="format-badge">${res.format}</span>
+        </div>
+        <a class="url-output" href="${res.url}" target="_blank" rel="noopener noreferrer">${res.url}</a>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="copyBtn">Salin URL</button>
+          <a class="btn" href="${res.url}" target="_blank" rel="noopener noreferrer">Buka Halaman</a>
+        </div>
+      `;
+
+      document.getElementById("copyBtn").addEventListener("click", (e) => {
+        navigator.clipboard.writeText(res.url).then(() => {
+          const btn = e.target;
+          const originalText = btn.textContent;
+          btn.textContent = "Tersalin!";
+          setTimeout(() => (btn.textContent = originalText), 1500);
+        });
+      });
+    }
+
+    input.addEventListener("input", updateResult);
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        input.value = chip.dataset.val;
+        updateResult();
+        input.focus();
+      });
+    });
+  </script>
 </body>
 </html>
