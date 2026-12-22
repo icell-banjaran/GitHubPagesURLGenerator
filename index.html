@@ -264,6 +264,7 @@
     <div class="examples">
       <span>Contoh:</span>
       <button type="button" class="chip" data-val="https://github.com/kakmus/myapp/blob/main/ServisKU.html">blob</button>
+      <button type="button" class="chip" data-val="https://raw.githubusercontent.com/kakmus/myapp/refs/heads/main/ServisKU.html">raw refs</button>
       <button type="button" class="chip" data-val="https://raw.githubusercontent.com/kakmus/myapp/main/ServisKU.html">raw</button>
       <button type="button" class="chip" data-val="https://github.com/kakmus/myapp/ServisKU.html">langsung file</button>
       <button type="button" class="chip" data-val="https://github.com/kakmus/myapp/tree/main/docs">tree/folder</button>
@@ -280,6 +281,7 @@
         <li><code>https://github.com/owner/repo/blob/branch/file.html</code></li>
         <li><code>https://github.com/owner/repo/tree/branch/folder</code></li>
         <li><code>https://raw.githubusercontent.com/owner/repo/branch/file.html</code></li>
+        <li><code>https://raw.githubusercontent.com/owner/repo/refs/heads/branch/file.html</code></li>
         <li><code>git@github.com:owner/repo.git</code></li>
       </ul>
       Pastikan GitHub Pages sudah diaktifkan di <em>Settings &rarr; Pages</em> pada repo tersebut.
@@ -302,8 +304,13 @@
       let filePath = "";
       let format = "";
 
-      // 1. Format Raw GitHub: https://raw.githubusercontent.com/owner/repo/branch/path
-      const rawMatch = str.match(/^(?:https?:\/\/)?raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/[^/]+\/(.+)$/i);
+      // 1. Format Raw GitHub:
+      //    - https://raw.githubusercontent.com/owner/repo/refs/heads/branch/path
+      //    - https://raw.githubusercontent.com/owner/repo/refs/tags/tag/path
+      //    - https://raw.githubusercontent.com/owner/repo/branch/path
+      const rawMatch = str.match(
+        /^(?:https?:\/\/)?raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/(?:refs\/(?:heads|tags)\/[^/]+|[^/]+)\/(.+)$/i
+      );
       if (rawMatch) {
         owner = rawMatch[1];
         repo = rawMatch[2];
@@ -359,9 +366,9 @@
         };
       }
 
-      // Bersihkan segmen blob/{branch}/ atau tree/{branch}/ jika ada
+      // Bersihkan segmen blob/tree/raw dan refs/heads|tags jika ada
       if (filePath) {
-        filePath = filePath.replace(/^(?:blob|tree|raw)\/[^/]+\/?/i, "");
+        filePath = filePath.replace(/^(?:blob|tree|raw)\/(?:refs\/(?:heads|tags)\/)?[^/]+\/?/i, "");
         filePath = filePath.replace(/^\/+|\/+$/g, "");
       }
 
